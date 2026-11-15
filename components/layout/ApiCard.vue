@@ -15,13 +15,22 @@ function countOf(url: string) {
   if (!doc) return undefined
   const contents = Object.values(doc)
     .filter(content => Object.keys(content.methods).length + Object.keys(content.classes).length > 0)
-  return {
-    groups: contents.length,
-    methods: contents.reduce((sum, content) => sum + Object.keys(content.methods).length, 0),
-  }
+  // Delegates and enums are collected per group, so one used in several groups is counted once
+  const unique = (pick: (content: typeof contents[number]) => object) =>
+    new Set(contents.flatMap(content => Object.keys(pick(content)))).size
+  const line = (parts: string[]) => parts.filter(part => !part.startsWith('0 ')).join(' · ')
+  // Two lines on every card, the second one even when empty, so the counts line up across a row
+  return [
+    line([plural(contents.length, 'group'), plural(unique(content => content.methods), 'method')]),
+    line([
+      plural(unique(content => content.classes), 'class', 'classes'),
+      plural(unique(content => content.enumerators), 'enum'),
+      plural(unique(content => content.delegates), 'delegate'),
+    ]),
+  ]
 }
 
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
+const plural = (count: number, word: string, words = `${word}s`) => `${count} ${count === 1 ? word : words}`
 </script>
 
 <template>
@@ -42,11 +51,8 @@ const plural = (count: number, word: string) => `${count} ${word}${count === 1 ?
     <p v-if="manifest.author" class="-mt-1 text-xs text-muted-foreground">by {{ manifest.author }}</p>
     <p class="line-clamp-2 text-[13px] leading-snug text-muted-foreground [overflow-wrap:anywhere]">{{ manifest.description }}</p>
     <!-- Kept while the manifest is not loaded, empty, so every card has the same height -->
-    <p class="mt-auto pt-2 text-xs text-muted-foreground">
-      <template v-if="countOf(manifest.url)">
-        {{ plural(countOf(manifest.url)!.groups, 'group') }} · {{ plural(countOf(manifest.url)!.methods, 'method') }}
-      </template>
-      <template v-else>&nbsp;</template>
-    </p>
+    <div class="mt-auto pt-2 text-xs text-muted-foreground">
+      <p v-for="(line, index) in countOf(manifest.url) ?? ['', '']" :key="index" class="truncate">{{ line || '\u00a0' }}</p>
+    </div>
   </button>
 </template>

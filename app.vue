@@ -4,6 +4,7 @@
 
 <script setup lang="ts">
 import { findManifestBySlug, slugFromPath } from '~/lib/manifests';
+import { themes } from '~/lib/registry/themes';
 
 const config = useConfig();
 const { themeClass, radius } = useThemes();
@@ -46,5 +47,14 @@ useServerHead({
     class: themeClass.value,
     style: `--radius: ${radius.value}rem;`,
   },
+  // Applies the saved theme colour before the first paint, see themeBootScript.ts.
+  // 'site-theme' is the old cookie of this site, read when the shared one is missing.
+  script: [
+    {
+      key: 'theme-boot',
+      tagPosition: 'bodyOpen',
+      innerHTML: themeBootScript(['plugify-theme', 'site-theme'], themes.map(t => t.name)),
+    },
+  ],
 });
 </script>

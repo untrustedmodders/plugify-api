@@ -183,9 +183,12 @@ onMounted(() => {
   resize.observe(el);
   cleanups.push(() => resize.disconnect());
 
-  // Theme switches only toggle a class on <html>
+  // Light/dark is a class on <html>, the theme colour a theme-* class on <body>. The saved
+  // colour is applied in app.vue's onMounted, which runs after this one, so the first
+  // read above may still see the default colour: following <body> catches that too
   const theme = new MutationObserver(() => { readColors(); draw(performance.now()); });
-  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
+  for (const node of [document.documentElement, document.body])
+    theme.observe(node, { attributes: true, attributeFilter: ['class', 'style'] });
   cleanups.push(() => theme.disconnect());
 
   const seen = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; updateRunning(); });

@@ -97,7 +97,10 @@
     overflow-x: clip;
   }
 
+  /* stable gutter: the server renders a spinner shorter than the window, so without it the
+     scrollbar appeared once the page loaded and pushed the header 15px to the left */
   html {
     overflow-x: clip;
+    scrollbar-gutter: stable;
   }
 }

@@ -27,17 +27,19 @@ export function useThemes() {
     config.value = { theme: defaultTheme.color, radius: defaultTheme.radius };
   }
 
-  const theme = computed(() => config.value.theme);
-  const radius = computed(() => config.value.radius);
+  // The cookie can also be emptied while the page is open (cleared, or changed on the other
+  // site), which makes config.value null again: fall back to the defaults, as plugify.net does
+  const theme = computed(() => config.value?.theme ?? defaultTheme.color);
+  const radius = computed(() => config.value?.radius ?? defaultTheme.radius);
 
   const themeClass = computed(() => `theme-${theme.value}`);
 
   function setTheme(themeName: string) {
-    config.value.theme = themeName;
+    config.value = { theme: themeName, radius: radius.value };
   }
 
   function setRadius(newRadius: number) {
-    config.value.radius = newRadius;
+    config.value = { theme: theme.value, radius: newRadius };
   }
 
   const themePrimary = computed(() => {

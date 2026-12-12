@@ -4,6 +4,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/s
 import { VisuallyHidden } from 'radix-vue'
 import ManifestSwitcher from '~/components/layout/ManifestSwitcher.vue'
 import SearchButton from '~/components/layout/SearchButton.vue'
+import LogoMark from '~/components/layout/LogoMark.vue'
 
 const config = useConfig()
 const menuOpen = ref(false)
@@ -33,8 +34,7 @@ watch(() => route.fullPath, () => { menuOpen.value = false })
             <SheetTitle>Menu</SheetTitle>
           </VisuallyHidden>
           <NuxtLink to="/" class="flex items-center">
-            <img :src="config.header.logo.light" alt="Plugify" class="h-7 dark:hidden" />
-            <img :src="config.header.logo.dark" alt="Plugify" class="hidden h-7 dark:block" />
+            <LogoMark class="h-7 w-auto text-[#1F2123] dark:text-[#FCFCFC]" />
           </NuxtLink>
           <nav class="flex flex-col">
             <NuxtLink
@@ -53,9 +53,9 @@ watch(() => route.fullPath, () => { menuOpen.value = false })
         </SheetContent>
       </Sheet>
 
+      <!-- Inline SVG, not <img>: no request, so the logo is there on first paint in both themes -->
       <NuxtLink to="/" class="mr-2 flex shrink-0 items-center md:mr-6">
-        <img :src="config.header.logo.light" alt="Plugify" class="h-7 dark:hidden" />
-        <img :src="config.header.logo.dark" alt="Plugify" class="hidden h-7 dark:block" />
+        <LogoMark class="h-7 w-auto text-[#1F2123] dark:text-[#FCFCFC]" />
       </NuxtLink>
 
       <!-- Below xl the menu, the search and the API picker do not fit side by side, so the

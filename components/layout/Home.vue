@@ -4,6 +4,7 @@ import { useDocStore, manifestTitle, manifestDescription } from '~/lib/docStore'
 import { communityManifests, defaultManifests, findDefaultManifest } from '~/lib/manifests'
 import ManifestManager from '~/components/layout/ManifestManager.vue'
 import ApiCard from '~/components/layout/ApiCard.vue'
+import HeroLangField from '~/components/layout/HeroLangField.vue'
 
 const emit = defineEmits<{ selectGroup: [group: string] }>()
 const store = useDocStore()
@@ -36,7 +37,21 @@ const communityList = github ? `${github.replace(/\/$/, '')}/plugify-api/edit/ma
 
 <template>
   <div class="mx-auto flex w-full max-w-5xl flex-col gap-10 py-6 md:py-10">
-    <section class="flex flex-col items-center gap-4 text-center">
+    <section class="relative isolate flex flex-col items-center gap-4 text-center">
+      <!-- Reaches past the section (it has no padding of its own) and fades out at the
+           edges, so it has no visible border -->
+      <ClientOnly>
+        <div
+            class="absolute -bottom-6 -top-10 left-1/2 -z-10 w-[min(100vw-2rem,1400px)] -translate-x-1/2"
+            style="
+              mask-image: radial-gradient(ellipse 60% 75% at 50% 50%, #000 40%, transparent 100%),
+                linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
+              mask-composite: intersect;
+            "
+        >
+          <HeroLangField />
+        </div>
+      </ClientOnly>
       <h1 class="text-3xl font-bold leading-tight tracking-tighter md:text-6xl lg:leading-[1.1]">
         Plugify API Hub
       </h1>

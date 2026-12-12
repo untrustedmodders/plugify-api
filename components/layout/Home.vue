@@ -38,20 +38,24 @@ const communityList = github ? `${github.replace(/\/$/, '')}/plugify-api/edit/ma
 <template>
   <div class="mx-auto flex w-full max-w-5xl flex-col gap-10 py-6 md:py-10">
     <section class="relative isolate flex flex-col items-center gap-4 text-center">
-      <!-- Reaches past the section (it has no padding of its own) and fades out at the
-           edges, so it has no visible border -->
-      <ClientOnly>
-        <div
-            class="absolute -bottom-6 -top-10 left-1/2 -z-10 w-[min(100vw-2rem,1400px)] -translate-x-1/2"
-            style="
-              mask-image: radial-gradient(ellipse 60% 75% at 50% 50%, #000 40%, transparent 100%),
-                linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
-              mask-composite: intersect;
-            "
-        >
+      <!-- Spans the screen (2rem short of it, so a scrollbar never makes it overflow), reaches
+           past the section (it has no padding of its own) and fades out to nothing on every
+           side, so it has no visible border. The box is rendered on the server too: in
+           its place <ClientOnly> would leave an empty span that takes a flex gap, and the
+           hero would jump up once it is replaced -->
+      <div
+          aria-hidden="true"
+          class="absolute -bottom-6 -top-10 left-1/2 -z-10 w-[calc(100vw-2rem)] -translate-x-1/2"
+          style="
+            mask-image: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent),
+              linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
+            mask-composite: intersect;
+          "
+      >
+        <ClientOnly>
           <HeroLangField />
-        </div>
-      </ClientOnly>
+        </ClientOnly>
+      </div>
       <h1 class="text-3xl font-bold leading-tight tracking-tighter md:text-6xl lg:leading-[1.1]">
         Plugify API Hub
       </h1>
